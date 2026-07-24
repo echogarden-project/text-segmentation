@@ -55,6 +55,15 @@ const currencyCharacters = ['$', '¥', '€', '£', '₩', '₭', '₽', '₫', 
 const percentageOrCurrencyCharacterPattern = anyOf(...percentageCharacters, ...currencyCharacters)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////
+// Whitespace patterns
+////////////////////////////////////////////////////////////////////////////////////////////////
+
+export const whitespacePattern = [inputStart, oneOrMore(whitespace), inputEnd]
+export const startsWithWhitespacePattern = [inputStart, whitespace]
+export const endsWithWhitespacePattern = [whitespace, inputEnd]
+export const anyNumberOfSpacesPattern = [inputStart, oneOrMore(' '), inputEnd]
+
+////////////////////////////////////////////////////////////////////////////////////////////////
 // Numeric patterns
 ////////////////////////////////////////////////////////////////////////////////////////////////
 const numericSeparatorPattern =
@@ -288,7 +297,7 @@ const phraseSeparatorPattern = [
 
 const phraseSeparatorTrailingPunctuationPattern = [
 	inputStart,
-	anyOf(...phraseSeparatorCharacters, ' ', tab),
+	anyOf(...phraseSeparatorCharacters, anyNumberOfSpacesPattern, tab),
 	inputEnd
 ]
 
@@ -305,17 +314,9 @@ const sentenceSeparatorCharacterPattern = [
 
 const sentenceSeparatorTrailingPunctuationPattern = [
 	inputStart,
-	anyOf('"', '”', '’', ')', ']', '}', '»', '」', ...sentenceSeparatorCharacters, ...phraseSeparatorCharacters, whitespace),
+	anyOf('"', '”', '’', ')', ']', '}', '»', '」', ...sentenceSeparatorCharacters, ...phraseSeparatorCharacters, whitespacePattern),
 	inputEnd
 ]
-
-////////////////////////////////////////////////////////////////////////////////////////////////
-// Other patterns
-////////////////////////////////////////////////////////////////////////////////////////////////
-
-export const whitespacePattern = [inputStart, oneOrMore(whitespace), inputEnd]
-export const startsWithWhitespacePattern = [inputStart, whitespace]
-export const endsWithWhitespacePattern = [whitespace, inputEnd]
 
 ////////////////////////////////////////////////////////////////////////////////////////////////
 // Prebuilt regular expressions

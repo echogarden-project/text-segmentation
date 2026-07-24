@@ -1,8 +1,8 @@
-import { buildWordOrNumberPattern as buildWordSplitterPattern, phraseSeparatorRegExp, sentenceSeparatorTrailingPunctuationCharacterRegExp, sentenceSeparatorCharacterRegExp, whitespacePatternRegExp, letterPatternGlobalRegExp, startsWithWhitespacePattern, endsWithWhitespacePattern } from './Patterns.js'
-import { cldrSuppressions, additionalSuppressions, leadingApostropheContractionSuppressions, nounSuppressions, tldSuppressions } from './Suppressions.js'
-import { eastAsianCharRangesRegExp } from './EastAsianCharacterPatterns.js'
+import { buildWordOrNumberPattern as buildWordSplitterPattern, phraseSeparatorRegExp, sentenceSeparatorTrailingPunctuationCharacterRegExp, sentenceSeparatorCharacterRegExp, whitespacePatternRegExp, letterPatternGlobalRegExp, startsWithWhitespacePattern, endsWithWhitespacePattern } from '../patterns/Patterns.js'
+import { cldrSuppressions, additionalSuppressions, leadingApostropheContractionSuppressions, nounSuppressions, tldSuppressions } from '../patterns/Suppressions.js'
+import { eastAsianCharRangesRegExp } from '../patterns/EastAsianCharacterPatterns.js'
 import { WordSequence } from './WordSequence.js'
-import { getShortLanguageCode } from './utilities/Utilities.js'
+import { getShortLanguageCode } from '../utilities/Utilities.js'
 export { WordSequence, type WordEntry } from './WordSequence.js'
 
 import { buildRegExp } from 'regexp-composer'
@@ -24,16 +24,23 @@ export async function segmentWordSequence(wordSequence: WordSequence, options?: 
 	{
 		let segmentStartWordOffset = 0
 		let nonWhitespaceWordSeen = false
+		let newlineSeenInCurrentSegment = false
 
 		for (let wordIndex = 0; wordIndex < wordSequence.length; wordIndex++) {
 			const word = wordSequence.getWordAt(wordIndex)
 
-			if (word.endsWith('\n') && nonWhitespaceWordSeen) {
+			if (!newlineSeenInCurrentSegment && nonWhitespaceWordSeen && word.endsWith('\n')) {
+				newlineSeenInCurrentSegment = true
+			}
+
+			if (newlineSeenInCurrentSegment) {
 				const nextWord = wordIndex < wordSequence.length - 1 ? wordSequence.getWordAt(wordIndex + 1) : ''
 
-				if (nextWord !== '\r' && nextWord !== '\n') {
+				if (nextWord === '' || !whitespacePatternRegExp.test(nextWord)) {
 					segmentWordRanges.push({ start: segmentStartWordOffset, end: wordIndex + 1 })
 					segmentStartWordOffset = wordIndex + 1
+
+					newlineSeenInCurrentSegment = false
 				}
 			}
 
@@ -61,11 +68,16 @@ export async function segmentWordSequence(wordSequence: WordSequence, options?: 
 
 			segmentSentenceRanges.push({ start: sentenceWordRanges.length, end: sentenceWordRanges.length })
 
+			let nonWhitespaceWordSeen = false
 			let sentenceStartWordOffset = segmentStartWordIndex
 			let currentSentenceLetterCount = 0
 
 			for (let wordIndex = segmentStartWordIndex; wordIndex < segmentEndWordIndex; wordIndex++) {
 				const word = wordSequence.getWordAt(wordIndex)
+
+				if (nonWhitespaceWordSeen === false) {
+					nonWhitespaceWordSeen = !whitespacePatternRegExp.test(word)
+				}
 
 				if (currentSentenceLetterCount < minimumSentenceLetterCount) {
 					const matches = word.matchAll(letterPatternGlobalRegExp)
@@ -79,18 +91,13 @@ export async function segmentWordSequence(wordSequence: WordSequence, options?: 
 					}
 				}
 
-				if (currentSentenceLetterCount >= minimumSentenceLetterCount && sentenceSeparatorCharacterRegExp.test(word)) {
+				if (nonWhitespaceWordSeen && currentSentenceLetterCount >= minimumSentenceLetterCount && sentenceSeparatorCharacterRegExp.test(word)) {
 					let trailingSequenceEndIndex = wordIndex
-					let trailingSequenceContainedWhitespace = false
 
 					while (trailingSequenceEndIndex < segmentEndWordIndex) {
 						const trailingWord = wordSequence.getWordAt(trailingSequenceEndIndex)
 
 						if (sentenceSeparatorTrailingPunctuationCharacterRegExp.test(trailingWord)) {
-							if (!trailingSequenceContainedWhitespace && whitespacePatternRegExp.test(trailingWord)) {
-								trailingSequenceContainedWhitespace = true
-							}
-
 							trailingSequenceEndIndex++
 						} else {
 							break

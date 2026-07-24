@@ -1,5 +1,5 @@
-import { addMissingPunctuationWordsToWordSequence, SegmentationOptions, SegmentationResult, segmentText, segmentWordSequence, splitToWords, WordSequence } from "./TextSegmentation.js"
-import { Timer } from "./utilities/Timer.js"
+import { addMissingPunctuationWordsToWordSequence, SegmentationOptions, SegmentationResult, segmentText, segmentWordSequence, splitToWords, WordSequence } from "../exports/TextSegmentation.js"
+import { Timer } from "../utilities/Timer.js"
 
 const log = console.log
 
@@ -131,21 +131,23 @@ This A.I. techonology, tells the Dr. goodbye and nothing else. Yes.
 `
 
 	const text2 = `
-Hello World. Yo!
 
+
+Hello World. Yo!
+\t
 
 gooooogoo
 
 , Hi. BOBO.
 `
 
-	const wordSequence = await splitToWords(text1, { language: 'en' })
+	const wordSequence = await splitToWords(text2, { language: 'en' })
 
 	const result = await segmentWordSequence(wordSequence)
 
 	const sentencesText = result.sentences.map(x => x.text)
 
-	log(sentencesText.join(' \n '))
+	log(sentencesText.join(' | '))
 }
 
 //test1()
