@@ -285,54 +285,6 @@ export async function splitToWords(text: string, options?: SegmentationOptions) 
 	return wordSequence
 }
 
-async function postprocessEastAsianWords(containingText: string, wordSequence: WordSequence) {
-	const icuSegmentation = await getIcuSegmentation()
-
-	if (icuSegmentation === undefined) {
-		return wordSequence
-	}
-
-	let icuInitialized = false
-
-	const newWordSequence = new WordSequence()
-
-	for (let wordIndex = 0; wordIndex < wordSequence.length; wordIndex++) {
-		const wordEntry = wordSequence.entries[wordIndex]
-		const wordStartOffset = wordEntry.startOffset
-
-		const word = wordSequence.getWordAt(wordIndex)
-
-		if (eastAsianCharRangesRegExp.test(word)) {
-			if (!icuInitialized) {
-				await icuSegmentation.initialize()
-
-				icuInitialized = true
-			}
-
-			const wordBreaks = [...icuSegmentation.createWordBreakIterator(word)]
-
-			for (let i = 0; i < wordBreaks.length - 1; i++) {
-				const subwordStartOffset = wordStartOffset + wordBreaks[i]
-				const subwordEndOffset = wordStartOffset + wordBreaks[i + 1]
-
-				const subwordText = containingText.substring(subwordStartOffset, subwordEndOffset)
-
-				newWordSequence.addWord(
-					subwordText,
-					subwordStartOffset,
-					false,
-				)
-			}
-		} else {
-			const wordText = containingText.substring(wordEntry.startOffset, wordEntry.endOffset)
-
-			newWordSequence.addWord(wordText, wordEntry.startOffset, wordEntry.isPunctuation)
-		}
-	}
-
-	return newWordSequence
-}
-
 // Add any missing punctuation words to a word sequence
 export function addMissingPunctuationWordsToWordSequence(wordSequence: WordSequence, sourceText: string) {
 	const originalWordsReverseMapping = new Map<number, number>()
@@ -390,39 +342,6 @@ export function addMissingPunctuationWordsToWordSequence(wordSequence: WordSeque
 	return { wordSequenceWithPunctuation, originalWordsReverseMapping }
 }
 
-function getPunctuationRanges(wordSequence: WordSequence, text: string) {
-	const punctuationRanges: Range[] = []
-	const wordEntries = wordSequence.entries
-
-	if (wordEntries[0].startOffset > 0) {
-		punctuationRanges.push({ start: 0, end: wordEntries[0].startOffset })
-	}
-
-	for (let i = 0; i < wordEntries.length; i++) {
-		const entry = wordEntries[i]
-
-		const previousEndOffset = wordEntries[i - 1]?.endOffset ?? 0
-
-		if (entry.startOffset > previousEndOffset) {
-			punctuationRanges.push({ start: previousEndOffset, end: entry.startOffset })
-		}
-
-		if (entry.isPunctuation) {
-			punctuationRanges.push({ start: entry.startOffset, end: entry.endOffset })
-		}
-	}
-
-	{
-		const lastEndOffset = wordEntries[wordEntries.length - 1]?.endOffset
-
-		if (lastEndOffset && lastEndOffset < text.length) {
-			punctuationRanges.push({ start: lastEndOffset, end: text.length })
-		}
-	}
-
-	return punctuationRanges
-}
-
 ////////////////////////////////////////////////////////////////////////////////////////////////
 // Helper methods
 ////////////////////////////////////////////////////////////////////////////////////////////////
@@ -463,6 +382,88 @@ async function getIcuSegmentation() {
 		return undefined
 	}
 }
+
+async function postprocessEastAsianWords(containingText: string, wordSequence: WordSequence) {
+	const icuSegmentation = await getIcuSegmentation()
+
+	if (icuSegmentation === undefined) {
+		return wordSequence
+	}
+
+	let icuInitialized = false
+
+	const newWordSequence = new WordSequence()
+
+	for (let wordIndex = 0; wordIndex < wordSequence.length; wordIndex++) {
+		const wordEntry = wordSequence.entries[wordIndex]
+		const wordStartOffset = wordEntry.startOffset
+
+		const word = wordSequence.getWordAt(wordIndex)
+
+		if (eastAsianCharRangesRegExp.test(word)) {
+			if (!icuInitialized) {
+				await icuSegmentation.initialize()
+
+				icuInitialized = true
+			}
+
+			const wordBreaks = [...icuSegmentation.createWordBreakIterator(word)]
+
+			for (let i = 0; i < wordBreaks.length - 1; i++) {
+				const subwordStartOffset = wordStartOffset + wordBreaks[i]
+				const subwordEndOffset = wordStartOffset + wordBreaks[i + 1]
+
+				const subwordText = containingText.substring(subwordStartOffset, subwordEndOffset)
+
+				newWordSequence.addWord(
+					subwordText,
+					subwordStartOffset,
+					false,
+				)
+			}
+		} else {
+			const wordText = containingText.substring(wordEntry.startOffset, wordEntry.endOffset)
+
+			newWordSequence.addWord(wordText, wordEntry.startOffset, wordEntry.isPunctuation)
+		}
+	}
+
+	return newWordSequence
+}
+
+function getPunctuationRanges(wordSequence: WordSequence, text: string) {
+	const punctuationRanges: Range[] = []
+	const wordEntries = wordSequence.entries
+
+	if (wordEntries[0].startOffset > 0) {
+		punctuationRanges.push({ start: 0, end: wordEntries[0].startOffset })
+	}
+
+	for (let i = 0; i < wordEntries.length; i++) {
+		const entry = wordEntries[i]
+
+		const previousEndOffset = wordEntries[i - 1]?.endOffset ?? 0
+
+		if (entry.startOffset > previousEndOffset) {
+			punctuationRanges.push({ start: previousEndOffset, end: entry.startOffset })
+		}
+
+		if (entry.isPunctuation) {
+			punctuationRanges.push({ start: entry.startOffset, end: entry.endOffset })
+		}
+	}
+
+	{
+		const lastEndOffset = wordEntries[wordEntries.length - 1]?.endOffset
+
+		if (lastEndOffset && lastEndOffset < text.length) {
+			punctuationRanges.push({ start: lastEndOffset, end: text.length })
+		}
+	}
+
+	return punctuationRanges
+}
+
 
 ////////////////////////////////////////////////////////////////////////////////////////////////
 // Types
