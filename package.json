@@ -1,6 +1,6 @@
 {
 	"name": "@echogarden/text-segmentation",
-	"version": "0.7.0",
+	"version": "0.8.0",
 	"description": "A library for multilingual word, phrase and sentence segmentation.",
 	"author": "Rotem Dan",
 	"license": "MIT",
@@ -23,7 +23,7 @@
 	"bugs": {
 		"url": "https://github.com/echogarden-project/text-segmentation/issues"
 	},
-	"main": "./dist/exports/TextSegmentation.js",
+	"main": "./dist/exports/Exports.js",
 	"type": "module",
 	"files": [
 		"dist",
@@ -36,7 +36,7 @@
 		"test": "node dist/tests/Test.js"
 	},
 	"dependencies": {
-		"regexp-composer": "~0.3.0"
+		"regexp-composer": "~0.6.0"
 	},
 	"peerDependencies": {
 		"@echogarden/icu-segmentation-wasm": "~0.4.0"
@@ -47,7 +47,7 @@
 		}
 	},
 	"devDependencies": {
-		"@types/node": "~26.1.1",
+		"@types/node": "~26.4.0",
 		"@echogarden/icu-segmentation-wasm": "~0.4.0"
 	}
 }
