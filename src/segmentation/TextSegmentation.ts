@@ -3,13 +3,13 @@ import { cldrSuppressions, additionalSuppressions, leadingApostropheContractionS
 import { eastAsianCharRangesRegExp } from '../patterns/EastAsianCharacterPatterns.js'
 import { WordSequence } from './WordSequence.js'
 import { getShortLanguageCode } from '../utilities/Utilities.js'
-export { WordSequence, type WordEntry } from './WordSequence.js'
 
 import { buildRegExp } from 'regexp-composer'
 
 ////////////////////////////////////////////////////////////////////////////////////////////////
 // Exported methods
 ////////////////////////////////////////////////////////////////////////////////////////////////
+
 // Splits a text string into words and then segments the resulting word sequence into sentences and phrases
 // (this is the main high-level entry point; it is async because splitting may involve ICU postprocessing)
 export async function segmentText(text: string, options?: SegmentationOptions) {
@@ -660,6 +660,7 @@ function getPunctuationRanges(wordSequence: WordSequence, text: string) {
 ////////////////////////////////////////////////////////////////////////////////////////////////
 // Types
 ////////////////////////////////////////////////////////////////////////////////////////////////
+
 // Describes the result of segmenting a text: the full word sequence, the detected sentences,
 // and how the sentences map back to the segments (paragraphs) they belong to
 // (segmentSentenceRanges[i] is the range of sentence indices within segment i)

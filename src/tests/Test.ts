@@ -1,5 +1,5 @@
-import { addMissingPunctuationWordsToWordSequence, SegmentationOptions, SegmentationResult, segmentText, segmentWordSequence, splitToWords, WordSequence } from "../exports/TextSegmentation.js"
-import { Timer } from "../utilities/Timer.js"
+import { addMissingPunctuationWordsToWordSequence, SegmentationOptions, SegmentationResult, segmentText, segmentWordSequence, splitToWords, WordSequence } from '../exports/Exports.js'
+import { Timer } from '../utilities/Timer.js'
 
 const log = console.log
 
