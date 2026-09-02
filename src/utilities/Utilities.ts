@@ -1,4 +1,4 @@
-import { buildRegExp, Pattern } from 'regexp-composer'
+import { buildRegExp, PatternExpression } from 'regexp-composer'
 
 export function roundToDigits(val: number, digits = 3) {
 	const multiplier = 10 ** digits
@@ -6,7 +6,7 @@ export function roundToDigits(val: number, digits = 3) {
 	return Math.round(val * multiplier) / multiplier
 }
 
-export function listAllCharsMatching(charPattern: Pattern) {
+export function listAllCharsMatching(charPattern: PatternExpression) {
 	const regExp = buildRegExp(charPattern)
 
 	const matchingChars: string[] = []
